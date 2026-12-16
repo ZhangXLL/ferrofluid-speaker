@@ -1,0 +1,12 @@
+{
+  "timezone": "Asia/Shanghai",
+  "default_location": null,
+  "locations": [],
+  "provider": "open_meteo",
+  "enabled": false,
+  "max_external_requests": 2,
+  "timeout_seconds": 5,
+  "response_bytes": 65536,
+  "current_ttl_seconds": 600,
+  "forecast_ttl_seconds": 1800
+}

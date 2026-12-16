@@ -1,0 +1,6 @@
+dependencies:
+  idf: ">=6.0.0"
+  espressif/esp-dsp: "1.8.0"
+  espressif/esp-sr: "2.4.7"
+  espressif/mqtt: "1.0.0"
+  espressif/esp_websocket_client: "1.8.0"

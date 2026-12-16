@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-16",
+  "python_tests": {
+    "modules": [
+      "gateway.test_asr",
+      "gateway.test_speech_queue"
+    ],
+    "passed": 81,
+    "seconds": 10.229
+  },
+  "real_c_capacity_test": {
+    "passed": true,
+    "compiler": "MSVC C11",
+    "cases": [
+      "legacy_four",
+      "fifth",
+      "sixteenth",
+      "mixed_bank",
+      "restart",
+      "IO_before_after_commit",
+      "corrupt",
+      "full",
+      "id_not_reused"
+    ],
+    "warning": "existing signed/unsigned comparison warning C4389"
+  },
+  "source_audit": {
+    "passed": true,
+    "files": 1863,
+    "method": "path allowlist plus token/key/identity patterns and credential-literal entropy; manual review of fixtures",
+    "reviewed_fixtures": 3,
+    "gitleaks_used": false
+  },
+  "syntax": {
+    "passed": true,
+    "application_python_files": 131
+  },
+  "historical_public_idf_builds": {
+    "s3": "0.16.61-public-wireless",
+    "wroom": "0.13.6-answer-stream",
+    "passed": true
+  },
+  "firmware_rebuilt_on_publication": false,
+  "new_hardware_tests_on_publication": false,
+  "clean_windows_physical_tested": false,
+  "production_accepted": false,
+  "public_application_build_verified": true,
+  "public_application_package_id": "8414bf19931fe0717ae192979cc8ff9f20725c98ae074478c01b2bdc2e39bbf6"
+}

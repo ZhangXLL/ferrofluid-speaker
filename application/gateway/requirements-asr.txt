@@ -1,0 +1,2 @@
+# Only explicitly enabled real ASR needs this external dependency.
+websockets==15.0.1

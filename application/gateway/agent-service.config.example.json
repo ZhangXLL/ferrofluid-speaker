@@ -1,0 +1,9 @@
+{
+  "contract": "ferrofluid.auto-session.v1",
+  "mode": "offline_owned_fixture",
+  "real_admission": false,
+  "auto_transport": "unavailable",
+  "service_budget": {"max_turns": 5, "session_seconds": 150, "turn_seconds": 50, "poll_seconds": 1, "source_polls": 256, "wakes": 32},
+  "agent_budget": {"model_requests": 3, "tool_calls": 2, "wall_seconds": 45, "output_bytes": 16384, "output_tokens": 2048, "events": 256},
+  "speech_budget": {"max_segments": 16, "wall_seconds": 240, "segment_seconds": 60, "queue_depth": 2, "pcm_bytes": 640000, "status_polls": 2400}
+}

@@ -1,0 +1,23 @@
+# Hermes 0.20.0 项目公开模板；监督worker仅在自建临时home内加载。
+# 必须放入新建且隔离的 HERMES_HOME，不能覆盖用户原 profile。
+# 不填 model/provider/key：真实验收时另行配置明确模型，不继承个人 .env。
+agent:
+  max_turns: 3
+  api_max_retries: 1
+  verify_on_stop: false
+compression:
+  enabled: false
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+  nudge_interval: 0
+  flush_min_turns: 0
+fallback_model: []
+skills:
+  creation_nudge_interval: 0
+platform_toolsets:
+  api_server: []
+mcp_servers: {}
+# max_turns/api_max_retries 不是请求硬上限，SDK retry 和辅助请求仍须监督扩展拦截。
+# 此模板不含 cron/jobs/Honcho/插件、子Agent或宿主shell的放行配置。
+# 只允许新空白实例，既有全局环境/插件扫描和SDK重试必须在真实验收前独立审计。

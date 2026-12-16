@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "provider": {"kind": "mock"},
+  "device": {"device_id": "REPLACE_WITH_S3_MAC", "status_url": "http://REPLACE_WITH_S3_IP/api/status"},
+  "mqtt": {"uri": "mqtts://REPLACE_WITH_BROKER:8883", "username_env": "FERRO_MQTT_USERNAME", "password_env": "FERRO_MQTT_PASSWORD", "allow_plaintext": false},
+  "devices": [
+    {"target": "ir_16", "name": "台灯开关", "aliases": ["台灯", "台灯开关"], "actions": ["toggle"], "ir_revision": 2, "ir_crc": 2424197605},
+    {"target": "speaker", "name": "音响", "aliases": ["音响"], "actions": ["play", "pause", "next", "previous", "stop"]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "profile": "ferrofluid-i1",
+  "variables": {
+    "HERMES_HOME": "<new-isolated-project-home>",
+    "API_SERVER_HOST": "127.0.0.1",
+    "API_SERVER_KEY": "<isolated-agent-service-key-not-a-model-key>",
+    "FERRO_AGENT_API_KEY": "<gateway-side-reference-to-the-same-service-key>"
+  },
+  "auto_load": false,
+  "contains_credentials": false
+}

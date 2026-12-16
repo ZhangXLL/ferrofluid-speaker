@@ -1,0 +1,9 @@
+menu "Isolated audio pipeline candidate"
+config FERROFLUID_AUDIO_LAB_OUTPUT
+    bool "Experimental S3 TTS segment output seam"
+    default n
+    depends on IDF_TARGET_ESP32S3 && SPIRAM && FERROFLUID_TTS_ENABLED
+    help
+        Development candidate only. Keeps the original TTS worker, SPI session,
+        cancellation and completion. Does not replace host LiveASR or add tasks.
+endmenu

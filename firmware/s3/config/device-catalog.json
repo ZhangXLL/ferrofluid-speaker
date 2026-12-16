@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "devices": [
+    {
+      "id": "demo_switch",
+      "name": "模拟开关（不是实际电器）",
+      "entity_id": "input_boolean.ferrofluid_demo_switch",
+      "actions": [
+        "turn_on",
+        "turn_off"
+      ],
+      "simulated": true
+    },
+    {
+      "id": "desk_lamp",
+      "name": "台灯",
+      "backend": "ir",
+      "code_id": 1,
+      "actions": [
+        "toggle"
+      ],
+      "simulated": false
+    }
+  ]
+}

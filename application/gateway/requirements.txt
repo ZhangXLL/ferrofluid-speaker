@@ -1,0 +1,2 @@
+# Only the explicitly enabled live MQTT transport needs this dependency.
+paho-mqtt==2.1.0

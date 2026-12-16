@@ -1,0 +1,97 @@
+{
+  "compiled_at": "2026-12-16",
+  "publication_contains_new_physical_measurements": false,
+  "local_command_latency": {
+    "date": "2026-11-05",
+    "baseline_seconds_approx": 22,
+    "after_seconds_approx": 12,
+    "reduction_percent_approx": 45.5,
+    "measurement": "user_manual_timing_last_spoken_word_to_physical_lamp_toggle",
+    "sample_count": "not_available_for_statistical_estimate",
+    "ten_second_target_met": false,
+    "device_command_samples": [
+      {
+        "asr_remaining_ms": 1657,
+        "bridge_ms": 8000,
+        "model_requests": 0,
+        "tts_calls": 0,
+        "sent": true,
+        "action_count": 1
+      },
+      {
+        "asr_remaining_ms": 1328,
+        "bridge_ms": 7094,
+        "model_requests": 0,
+        "tts_calls": 0,
+        "sent": true,
+        "action_count": 1
+      }
+    ],
+    "limitation": "manual values from different iterations; no mean, P95 or guarantee; ASR remains cloud-based"
+  },
+  "ir_capacity": {
+    "before_keys": 4,
+    "after_keys": 16,
+    "capacity_factor": 4,
+    "software_fixture_covers": [
+      5,
+      16,
+      "full",
+      "restart",
+      "write_failure",
+      "corrupt"
+    ],
+    "physical_readonly_capacity_confirmed": 16,
+    "physical_full_sixteen_keys_verified": false
+  },
+  "continuous_voice": {
+    "date": "2026-11-21",
+    "segment_count": 4,
+    "played_segments": 4,
+    "total_pcm_bytes": 1433110,
+    "output_elapsed_ms": 44939,
+    "automatic_retries": 0,
+    "human_hearing_confirmed": true,
+    "human_feedback": "已完成：完整连续，听到末句，随后安静",
+    "limitation": "No external measurement of exact inter-sentence silence; no guarantee under arbitrary networks or improved Hermes first-response latency."
+  },
+  "capture_format": {
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "bits_per_sample": 16,
+    "evidence_type": "implemented_input_contract"
+  },
+  "unavailable": [
+    "noise_floor_improvement_db",
+    "SNR",
+    "THD_N",
+    "PIE_precision",
+    "wake_accuracy",
+    "mean_latency",
+    "p95_latency",
+    "long_term_stability"
+  ],
+  "sources": [
+    {
+      "record": "local-command-user-feedback",
+      "file": "results-local-latency-user-accepted-2026-11-05.json",
+      "sha256": "eee3b061446e2478a38d08437d27be918e70e3d5a536fceeb0f11fe6c8bfb0b7"
+    },
+    {
+      "record": "baseline-22-seconds-and-scope",
+      "file": "diagnosis-local-latency-2026-11-05.md",
+      "sha256": "b3f5f10d2068b008aa1d1c31e0807f7fd099c9d12ec58a59fe72742dfea25962"
+    },
+    {
+      "record": "capacity-boundaries",
+      "file": "acceptance-ir-capacity-2026-11-05.md",
+      "sha256": "5957f392cd1e86994437ab91c3630c40ee1139802b576954650206417a5616b9"
+    },
+    {
+      "record": "continuous-answer-physical",
+      "file": "results-realvoice-2026-11-21.json",
+      "sha256": "4909b53d865491cadb25d369380b93038ee24bbd7b175489dcd3bedf6198f8a8"
+    }
+  ],
+  "production_accepted": false
+}

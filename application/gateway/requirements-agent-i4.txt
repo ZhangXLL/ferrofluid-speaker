@@ -1,0 +1,4 @@
+# Optional I4 timezone database. No automatic install or network fallback.
+# Existing Hermes dependency environment has this exact public package.
+# Alternatively point PYTHONTZPATH at its tzdata/zoneinfo directory.
+tzdata==2025.3

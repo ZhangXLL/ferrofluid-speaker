@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "adapter": "hermes_supervised_v1",
+  "endpoint": "http://127.0.0.1:18642",
+  "key_env": "FERRO_AGENT_API_KEY",
+  "profile": "ferrofluid-i1",
+  "budget": {
+    "model_requests": 3,
+    "tool_calls": 2,
+    "wall_seconds": 45,
+    "output_bytes": 16384,
+    "output_tokens": 2048,
+    "events": 256
+  }
+}

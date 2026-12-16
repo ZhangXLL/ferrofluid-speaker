@@ -1,0 +1,551 @@
+menu "Ferrofluid speaker configuration"
+    config FERROFLUID_NETWORK_CONFIG_ENABLED
+        bool "Enable internal versioned MQTT runtime configuration"
+        default n
+        depends on FERROFLUID_MQTT_ENABLED
+        help
+            Stage 1 internal NVS API and startup selection only; no LAN writer,
+            discovery, pairing or client rebuild. Changes require safe reboot.
+            Runtime corruption/disable/revocation never uses compile fallback.
+
+    config FERROFLUID_AI_DIALOG_ENABLED
+        bool "Enable explicitly armed bounded voice dialog"
+        default n
+        depends on FERROFLUID_AI_ASR_TEST_ENABLED && FERROFLUID_IR_LIBRARY_ENABLED && FERROFLUID_TTS_ENABLED && FERROFLUID_MQTT_ENABLED
+        help
+            dialog_arm authorizes one volatile bounded half-duplex session.
+            No actions at boot; original local voice returns when closed/expired.
+
+    config FERROFLUID_AI_ASR_TEST_ENABLED
+        bool "Enable one-turn bounded ASR capture diagnostics"
+        default n
+        depends on FERROFLUID_VOICE_MIC_ENABLED && FERROFLUID_VOICE_SR_WAKE_TEST_ENABLED && FERROFLUID_VOICE_SR_COMMAND_DISPATCH_ENABLED && FERROFLUID_LOCAL_PROMPT_ENABLED && FERROFLUID_HTTP_STATUS_ENABLED && SPIRAM
+        help
+            Explicit console asr_arm selects the next wake for transcription only.
+            No AI device execution. Up to 8 seconds PCM in PSRAM, one token-bound
+            HTTP download. No cloud calls on the ESP32, no persistent recording.
+
+    config FERROFLUID_AI_TEXT_TEST_ENABLED
+        bool "Mark the text AI gateway integration candidate"
+        default n
+        depends on FERROFLUID_IR_LIBRARY_ENABLED && FERROFLUID_MQTT_ENABLED
+        help
+            Identifies the separate 0.14.0 candidate build. No AI runs on S3.
+            The existing MQTT ingress and dispatcher enforce capabilities.
+            Dynamic MQTT revision/CRC validation is always enabled with the IR library.
+
+    config FERROFLUID_IR_LIBRARY_ENABLED
+        bool "Enable persistent dynamic IR library management"
+        default n
+        depends on FERROFLUID_IR_BACKEND_ENABLED
+config FERROFLUID_IR_BACKEND_ENABLED
+    bool "Enable WROOM reviewed IR codes via unified commands"
+    default n
+    depends on FERROFLUID_COMMAND_DISPATCH_ENABLED && FERROFLUID_UART_LINK_ENABLED
+    help
+        Adds desk_lamp toggle only. Never assumes on/off state or retries IR.
+
+config FERROFLUID_IR_TEST_ENABLED
+    bool "红外独立学习/回放测试入口（不启动音乐/网络/语音）"
+    default n
+    help
+        独立配置sdkconfig.ir-test，RX GPIO21/TX GPIO38，线圈GPIO18保持低。
+        只在用户ir_learn/ir_send命令后接收或发射；码仅保存RAM。
+
+config FERROFLUID_IR_CARRIER_HZ
+    int "红外回放载波Hz（解调接收头不能测量原载波）"
+    range 30000 60000
+    default 38000
+    depends on FERROFLUID_IR_TEST_ENABLED
+
+config FERROFLUID_TTS_ENABLED
+    bool "启用讯飞动态 TTS（独立 SPI 数据通道）"
+    default n
+    depends on FERROFLUID_WIFI_ENABLED && FERROFLUID_LOCAL_PROMPT_ENABLED && SPIRAM
+    select MBEDTLS_CERTIFICATE_BUNDLE
+    help
+        仅由显式串口 tts 命令合成；不自动调用云端，不替换离线我在。
+        文本最多512字节，PCM最多20秒，GPIO未配置时不初始化模块。
+
+config FERROFLUID_TTS_APP_ID
+    string "讯飞 APPID（仅本机私有配置）"
+    default ""
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_API_KEY
+    string "讯飞 APIKey（不得公开配置或固件）"
+    default ""
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_API_SECRET
+    string "讯飞 APISecret（不得公开配置或固件）"
+    default ""
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_VOICE
+    string "讯飞已开通的发音人 vcn"
+    default ""
+    depends on FERROFLUID_TTS_ENABLED
+
+config FERROFLUID_TTS_SPI_SCLK_GPIO
+    int "TTS SPI SCLK GPIO（-1 未配置）"
+    default 13
+    range -1 48
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_SPI_MOSI_GPIO
+    int "TTS SPI MOSI GPIO（-1 未配置）"
+    default 14
+    range -1 48
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_SPI_MISO_GPIO
+    int "TTS SPI MISO GPIO（-1 未配置）"
+    default 15
+    range -1 48
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_SPI_CS_GPIO
+    int "TTS SPI CS GPIO（-1 未配置）"
+    default 16
+    range -1 48
+    depends on FERROFLUID_TTS_ENABLED
+config FERROFLUID_TTS_SPI_READY_GPIO
+    int "TTS SPI READY GPIO（-1 未配置）"
+    default 17
+    range -1 48
+    depends on FERROFLUID_TTS_ENABLED
+
+config FERROFLUID_LOCAL_PROMPT_ENABLED
+    bool "唤醒后播放 WROOM 本地我在提示音"
+    default n
+    depends on FERROFLUID_UART_LINK_ENABLED
+    depends on FERROFLUID_VOICE_SR_COMMAND_DISPATCH_ENABLED
+
+config FERROFLUID_COMMAND_DISPATCH_ENABLED
+    bool "启用统一命令队列（语音、串口和 MQTT）"
+    default n
+    depends on FERROFLUID_UART_LINK_ENABLED
+    help
+        本地请求优先，独立任务串行执行 UART/AVRCP。网络回调只提交请求，
+        不等待手机响应。旧配置默认关闭此开关，使用原有命令通路。
+
+config FERROFLUID_MQTT_ENABLED
+    bool "启用 MQTT 联调内核"
+    default n
+    depends on FERROFLUID_WIFI_ENABLED
+    depends on FERROFLUID_COMMAND_DISPATCH_ENABLED
+    help
+        按每机主题连接 Broker；遗嘱和状态保留，动作及结果不保留。
+        Broker 离线不影响本地音乐、语音、配网或电磁铁安全任务。
+
+config FERROFLUID_MQTT_BROKER_URI
+    string "MQTT Broker 地址"
+    default ""
+    depends on FERROFLUID_MQTT_ENABLED
+    help
+        格式 mqtts://主机:8883；留空表示未配置，不启动连接。
+        本地开发配置和编译产物可能包含凭据，不要公开。
+
+config FERROFLUID_HA_DISCOVERY_ENABLED
+    bool "启用 Home Assistant 自动发现（状态诊断）"
+    default n
+    depends on FERROFLUID_MQTT_ENABLED
+    help
+        发布六个诊断实体，订阅 homeassistant/status，在 HA 重启后重新发现。
+        音乐按钮由配套 HA 模板和脚本生成带会话、期限与唯一编号的命令。
+        不发布未经反馈的播放状态，也不接入未授权的家庭电器。
+
+config FERROFLUID_DEVICE_BRIDGE_ENABLED
+    bool "启用授权目录与 HA 家庭设备桥接"
+    default n
+    depends on FERROFLUID_MQTT_ENABLED
+    help
+        启用编译期授权目录和异步 HA 请求桥接。仅接受已授权设备的
+        turn_on/turn_off；不允许客户端指定任意 HA 服务或实体。
+
+config FERROFLUID_MQTT_USERNAME
+    string "MQTT 用户名"
+    default ""
+    depends on FERROFLUID_MQTT_ENABLED
+
+config FERROFLUID_MQTT_PASSWORD
+    string "MQTT 密码"
+    default ""
+    depends on FERROFLUID_MQTT_ENABLED
+
+config FERROFLUID_MQTT_ALLOW_INSECURE
+    bool "允许受控局域网明文 MQTT 联调"
+    default n
+    depends on FERROFLUID_MQTT_ENABLED
+    help
+        仅用于受控网络的 mqtt:// 联调。默认要求 TLS 证书校验；
+        不要将此联调端口映射到互联网。
+
+config FERROFLUID_MQTT_NTP_SERVER
+    string "远程命令校时服务器"
+    default "pool.ntp.org"
+    depends on FERROFLUID_MQTT_ENABLED
+    help
+        有效时钟是验证跨设备命令期限的前提。未校时拒绝远程动作，
+        本地命令继续使用单调时钟。可改为局域网时间服务器。
+
+config FERROFLUID_NTP_FALLBACK_SERVER
+    string "网络校时备用服务器（空值禁用）"
+    default "ntp.aliyun.com"
+    depends on FERROFLUID_MQTT_ENABLED || FERROFLUID_TTS_ENABLED
+    help
+        与主服务器轮询；需要 LWIP_SNTP_MAX_SERVERS 至少为2。
+        MQTT主服务器沿用 FERROFLUID_MQTT_NTP_SERVER，
+        未启用MQTT时主服务器为 pool.ntp.org；不依赖代理连接成功。
+
+config FERROFLUID_VOICE_LOG_FOCUS_ENABLED
+    bool "Focus serial log on voice pipeline"
+    default n
+    help
+        Suppress periodic music, PCM and actuator telemetry while retaining
+        microphone, ESP-SR, voice dispatch and UART command logs. Intended for
+        the isolated voice command test profile only.
+
+config FERROFLUID_UART_LINK_ENABLED
+    bool "Enable S3-WROOM UART link test"
+    default n
+    help
+        Enables the independent UART1 control link on S3 GPIO1/2.
+        The WROOM peer uses UART2 GPIO17/16. The link carries framed
+        HELLO/HEARTBEAT traffic and optional AVRCP command frames; it does not
+        alter the music analyzer or GPIO18 unless a caller sends a command.
+
+config FERROFLUID_UART_LINK_BAUDRATE
+    int "S3-WROOM UART baud rate"
+    default 115200
+    range 9600 921600
+    depends on FERROFLUID_UART_LINK_ENABLED
+
+config FERROFLUID_UART_LINK_TX_GPIO
+    int "S3-WROOM UART TX GPIO"
+    default 1
+    range 0 48
+    depends on FERROFLUID_UART_LINK_ENABLED
+
+config FERROFLUID_UART_LINK_RX_GPIO
+    int "S3-WROOM UART RX GPIO"
+    default 2
+    range 0 48
+    depends on FERROFLUID_UART_LINK_ENABLED
+
+config FERROFLUID_ACTUATOR_TEST
+    bool "Standalone GPIO18 actuator test (explicit hardware approval required)"
+    default n
+    help
+        Manual serial commands only. No audio control. One-second pulses,
+        three-second cooldown; reset always starts with zero output.
+
+config FERROFLUID_WIFI_ENABLED
+    bool "Enable Wi-Fi station on boot"
+    default n
+    help
+        Connect the S3 to a 2.4 GHz home access point. Wi-Fi is disabled in
+        the regular firmware profile; use the dedicated Wi-Fi test profile.
+
+config FERROFLUID_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+    depends on FERROFLUID_WIFI_ENABLED
+    help
+        Store the SSID only in the local Wi-Fi test sdkconfig. Do not commit
+        the generated config file or share its build artifacts.
+
+config FERROFLUID_PROVISIONING_ENABLED
+    bool "Enable temporary SoftAP browser provisioning with NVS credentials"
+    default n
+    depends on FERROFLUID_WIFI_ENABLED
+    select FERROFLUID_HTTP_STATUS_ENABLED
+    help
+        Uses only NVS credentials, never the compile-time SSID/password.
+        First boot opens a password-protected, limited-time AP. The serial
+        wifi_setup command authorizes a new session; no new GPIO is assumed.
+
+config FERROFLUID_PROVISIONING_TIMEOUT_SECONDS
+    int "Provisioning session timeout (seconds)"
+    default 600
+    range 60 1800
+    depends on FERROFLUID_PROVISIONING_ENABLED
+
+config FERROFLUID_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+    depends on FERROFLUID_WIFI_ENABLED
+    help
+        Stored in plaintext in the local sdkconfig and embedded in firmware.
+        Do not commit or share the generated config or build artifacts.
+
+config FERROFLUID_HTTP_STATUS_ENABLED
+    bool "Enable HTTP status page"
+    default y
+    depends on FERROFLUID_WIFI_ENABLED
+    help
+        Serve a read-only status page at http://<device-ip>/ and JSON at
+        /api/status. This does not expose configuration or control outputs.
+
+config FERROFLUID_STATUS_LED_GPIO
+    int "Status LED GPIO (-1 disables LED)"
+    default -1
+    range -1 48
+
+config FERROFLUID_STATUS_LED_ACTIVE_LOW
+    bool "Status LED is active low"
+    default n
+
+config FERROFLUID_PWM_GPIO
+    int "Electromagnet PWM GPIO (-1 disables output)"
+    default -1
+    range -1 18
+
+config FERROFLUID_PWM_FREQUENCY_HZ
+    int "Electromagnet PWM frequency (Hz)"
+    default 1000
+    range 100 5000
+
+config FERROFLUID_PWM_MAX_DUTY_PERCENT
+    int "Maximum electromagnet duty cycle (%)"
+    default 20
+    range 0 20
+    help
+        Hard safety ceiling. The driver also clamps requests to 20 percent.
+
+config FERROFLUID_I2S_PCM_INPUT_ENABLED
+    bool "Enable WROOM PCM I2S capture"
+    default n
+    help
+        Enables an input-only I2S slave receiver for the ESP32-WROOM-32D
+        playback stream. The S3 never drives BCLK, LRCK or data in this mode.
+        Keep disabled until the WROOM, PCM5102A and S3 fan-out wiring has been
+        verified while powered off.
+
+config FERROFLUID_I2S_SAMPLE_RATE_HZ
+    int "I2S PCM sample rate (Hz)"
+    default 44100
+    range 16000 48000
+    depends on FERROFLUID_I2S_PCM_INPUT_ENABLED
+    help
+        Expected WROOM A2DP playback sample rate. The WROOM is the physical I2S
+        clock master; this value documents the expected stream rate.
+
+config FERROFLUID_I2S_PCM_LOG_INTERVAL_MS
+    int "PCM capture statistics log interval (ms)"
+    default 5000
+    range 1000 60000
+    depends on FERROFLUID_I2S_PCM_INPUT_ENABLED
+    help
+        PCM transport statistics. Actual PWM additionally requires the explicit
+        audio-to-PWM enable switch and the verified GPIO18 power circuit.
+
+config FERROFLUID_VOICE_MIC_ENABLED
+    bool "Enable INMP441 voice microphone on I2S1"
+    default n
+    help
+        Enables an independent I2S1 master receiver for an INMP441 microphone.
+        This option is disabled by default and does not change the existing
+        WROOM PCM I2S0 music path. Initialization failure is reported but does
+        not stop the music or electromagnet safety path.
+
+config FERROFLUID_VOICE_SR_TEST_ENABLED
+    bool "Enable ESP-SR model, AFE and VAD bring-up test"
+    default n
+    depends on FERROFLUID_VOICE_MIC_ENABLED
+    help
+        Loads the ESP-SR model partition and runs the single-microphone AFE
+        and VAD test. This isolated test does not dispatch voice commands or
+        change the music and electromagnet control paths.
+
+config FERROFLUID_VOICE_SR_WAKE_TEST_ENABLED
+    bool "Enable ESP-SR WakeNet detection telemetry"
+    default n
+    depends on FERROFLUID_VOICE_SR_TEST_ENABLED
+    help
+        Enables the configured WakeNet model for detection-only testing.
+        Wake events are logged but do not dispatch commands or change outputs.
+
+config FERROFLUID_VOICE_SR_COMMAND_CAPTURE_ENABLED
+    bool "Enable post-wake command PCM capture window"
+    default n
+    depends on FERROFLUID_VOICE_SR_WAKE_TEST_ENABLED
+    help
+        Allocates a PSRAM PCM16 buffer and records the AFE output after a
+        WakeNet event. This phase only validates capture timing and does not
+        send audio over UART or invoke a cloud ASR service.
+
+config FERROFLUID_VOICE_SR_COMMAND_DISPATCH_ENABLED
+    bool "Enable local MultiNet command dispatch"
+    default n
+    depends on FERROFLUID_VOICE_SR_WAKE_TEST_ENABLED
+    depends on FERROFLUID_UART_LINK_ENABLED
+    help
+        Loads the Chinese MultiNet model and recognizes the four local
+        playback commands after a WakeNet event. Recognized commands are
+        dispatched through the existing reliable S3-WROOM UART link.
+        This option requires a command-test partition with enough space for
+        the MultiNet model and does not enable cloud ASR or TTS.
+
+config FERROFLUID_VOICE_SR_COMMAND_CAPTURE_MS
+    int "Post-wake command PCM capture duration (ms)"
+    default 5000
+    range 1000 10000
+    depends on FERROFLUID_VOICE_SR_COMMAND_CAPTURE_ENABLED
+
+config FERROFLUID_VOICE_SR_COMMAND_WINDOW_MS
+    int "Post-wake local command window (ms)"
+    default 8000
+    range 1000 10000
+    depends on FERROFLUID_VOICE_SR_WAKE_TEST_ENABLED
+    help
+        Total duration of the streaming MultiNet recognition window after
+        WakeNet detects the wake phrase, including the pause before speaking
+        and the command itself. Also used for the MultiNet internal timeout.
+        This remains available when PCM capture is disabled.
+
+if FERROFLUID_VOICE_MIC_ENABLED
+
+config FERROFLUID_VOICE_MIC_BCLK_GPIO
+    int "INMP441 BCLK GPIO"
+    default 10
+    range 0 48
+
+config FERROFLUID_VOICE_MIC_WS_GPIO
+    int "INMP441 WS/LRCLK GPIO"
+    default 11
+    range 0 48
+
+config FERROFLUID_VOICE_MIC_DATA_GPIO
+    int "INMP441 SD data GPIO"
+    default 12
+    range 0 48
+
+config FERROFLUID_VOICE_MIC_SAMPLE_RATE_HZ
+    int "INMP441 sample rate (Hz)"
+    default 16000
+    range 8000 48000
+    help
+        Keep this at 16000 Hz for the planned ESP-SR pipeline.
+
+choice FERROFLUID_VOICE_MIC_CHANNEL
+    prompt "INMP441 L/R pin channel"
+    default FERROFLUID_VOICE_MIC_CHANNEL_LEFT
+    help
+        Must match the physical INMP441 L/R pin wiring. GND selects left;
+        3.3 V selects right on the microphone module.
+
+config FERROFLUID_VOICE_MIC_CHANNEL_LEFT
+    bool "Left channel (L/R tied to GND)"
+
+config FERROFLUID_VOICE_MIC_CHANNEL_RIGHT
+    bool "Right channel (L/R tied to 3.3 V)"
+
+endchoice
+
+config FERROFLUID_VOICE_MIC_LOG_INTERVAL_MS
+    int "Microphone statistics log interval (ms)"
+    default 1000
+    range 1000 60000
+
+endif
+
+config FERROFLUID_AUDIO_PWM_ENABLED
+    bool "Enable GPIO18 music driver"
+    default n
+    depends on FERROFLUID_I2S_PCM_INPUT_ENABLED
+    depends on FERROFLUID_PWM_GPIO = 18
+    help
+        First verify MOSFET gate resistor, pulldown, flyback diode, coil current
+        and temperature. Disabled means analysis-only, even when GPIO18 is set.
+
+config FERROFLUID_TIME_DOMAIN
+    bool "Use time-domain bass RMS instead of FFT"
+    default n
+
+config FERROFLUID_MUSIC_PULSE
+    bool "Bass onset pulse mode"
+    default n
+    depends on FERROFLUID_AUDIO_PWM_ENABLED
+
+config FERROFLUID_PULSE_ON_MS
+    int "Onset pulse duration (ms)"
+    default 80
+    range 10 200
+
+config FERROFLUID_PULSE_OFF_MS
+    int "Minimum release interval (ms)"
+    default 150
+    range 50 1000
+
+config FERROFLUID_ONSET_RISE_PERMILLE
+    int "Onset absolute rise above relative baseline (per mille)"
+    default 8
+    range 1 100
+
+config FERROFLUID_ONSET_RATIO_PERCENT
+    int "Onset baseline ratio times 100"
+    default 160
+    range 120 400
+
+config FERROFLUID_ONSET_BASELINE_MS
+    int "Onset baseline time constant (ms)"
+    default 200
+    range 50 1000
+
+config FERROFLUID_MUSIC_MIN_PERCENT
+    int "Music active minimum duty (%) - experimental"
+    default 70
+    range 0 100
+
+config FERROFLUID_MUSIC_MAX_PERCENT
+    int "Music maximum duty (%) - experimental"
+    default 100
+    range 0 100
+
+config FERROFLUID_MUSIC_TEST_SECONDS
+    int "Music session duration (seconds; 0 runs until stop)"
+    default 10
+    range 0 30
+
+config FERROFLUID_MUSIC_AUTO_START
+    bool "Enable music after startup self-test and I2S initialization"
+    default n
+    depends on FERROFLUID_AUDIO_PWM_ENABLED
+
+config FERROFLUID_PCM_TIMEOUT_MS
+    int "Maximum age of an FFT result (ms)"
+    default 400
+    range 300 1000
+
+config FERROFLUID_NOISE_GATE_PERMILLE
+    int "Bass RMS noise gate (per mille of PCM full scale)"
+    default 3
+    range 1 50
+
+config FERROFLUID_FULL_SCALE_PERMILLE
+    int "Bass RMS corresponding to maximum duty (per mille)"
+    default 150
+    range 51 1000
+
+config FERROFLUID_ATTACK_MS
+    int "Envelope attack time constant (ms)"
+    default 10
+    range 1 200
+
+config FERROFLUID_RELEASE_MS
+    int "Envelope release time constant (ms)"
+    default 150
+    range 20 1000
+
+config FERROFLUID_GAMMA_PERCENT
+    int "Envelope gamma multiplied by 100"
+    default 70
+    range 20 200
+
+endmenu
+
+# Isolated I3 candidate; disabled by default.
+rsource "Kconfig.i3"
+
+rsource "Kconfig.i5"
+
+config FERROFLUID_INCREMENTAL_TTS
+    bool "Experimental receive-while-playing TTS (requires streaming WROOM)"
+    depends on FERROFLUID_TTS_ENABLED
+    default n

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "contract": "ferrofluid.bridge.v1",
+  "registration_owner": "gateway.agent_bridge_supervisor.BridgeSupervisor",
+  "tool_schema_owner": "gateway.agent_tools.tool_definitions",
+  "tools": ["ferrofluid_capabilities", "ferrofluid_device_request"],
+  "binding_source": "trusted_host_only",
+  "remote_bind": false,
+  "model_credential_access": false,
+  "device_credentials_in_worker": false,
+  "physical_state": "unknown",
+  "max_device_attempts_per_input": 1,
+  "retry_device_actions": false,
+  "live_provider_enabled": false,
+  "production_deployed": false
+}

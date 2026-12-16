@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "provider": {
+    "kind": "compatible_chat",
+    "endpoint": "https://REPLACE_WITH_PROVIDER/v1/chat/completions",
+    "model": "REPLACE_WITH_MODEL",
+    "api_key_env": "FERRO_CHAT_API_KEY",
+    "user_agent": "FerrofluidGateway/1.0",
+    "system_prompt": "请用简短自然的中文回答，一次回答最多两句。不声称已经操作任何设备。",
+    "timeout_seconds": 12,
+    "max_tokens": 96,
+    "max_reply_bytes": 120,
+    "max_reply_chars": 40
+  }
+}

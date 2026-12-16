@@ -1,0 +1,10 @@
+# ESP-IDF Partition Table
+# Voice command profile: reserve 4 MiB for WakeNet/VAD/MultiNet models.
+# The former storage/model range at 0xC00000-0xFFFFFF is replaced by model.
+# Name, Type, SubType, Offset, Size, Flags
+nvs,data,nvs,0x9000,0x6000,
+phy.init,data,phy,0xf000,0x1000,
+factory,app,factory,0x10000,0x1F0000,
+vfs,data,fat,0x200000,0x800000,
+storage,data,spiffs,0xA00000,0x200000,
+model,data,spiffs,0xC00000,0x400000,

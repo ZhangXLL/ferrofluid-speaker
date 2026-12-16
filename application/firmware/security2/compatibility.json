@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "scope": "owned_offline_candidate",
+  "upstream": "ESP-IDF6.0.2",
+  "files": [
+    {
+      "path": "components/protocomm/src/security/security2.c",
+      "sha256": "6bee47b928ca33315908ddf5c7208eadf9ae774c3e8dd949ea64007429c8d550",
+      "replacements": [
+        {
+          "before": "if (in->sc0->client_pubkey.len != PUBLIC_KEY_LEN) {",
+          "after": "if (in->sc0->client_pubkey.len == 0 || in->sc0->client_pubkey.len > PUBLIC_KEY_LEN) {"
+        },
+        {
+          "before": "hexdump(\"Client Public Key\", (char *) in->sc0->client_pubkey.data, PUBLIC_KEY_LEN);",
+          "after": "hexdump(\"Client Public Key\", (char *) in->sc0->client_pubkey.data, in->sc0->client_pubkey.len);"
+        },
+        {
+          "before": "esp_srp_get_session_key(cur_session->srp_hd, (char *) in->sc0->client_pubkey.data, PUBLIC_KEY_LEN,",
+          "after": "esp_srp_get_session_key(cur_session->srp_hd, (char *) in->sc0->client_pubkey.data, (int) in->sc0->client_pubkey.len,"
+        }
+      ]
+    },
+    {
+      "path": "examples/protocols/esp_local_ctrl/scripts/security/srp6a.py",
+      "sha256": "3ceb1d2eddcf533cd814c4d9869ac65b03c221101618bc684a88e2e2088305d0",
+      "replacements": [
+        {
+          "before": "return H(hash_class, s, H(hash_class, _Iu + b':' + _p))",
+          "after": "return H(hash_class, s, hash_class(_Iu + b':' + _p).digest())"
+        },
+        {
+          "before": "h.update(long_to_bytes(s))",
+          "after": "h.update(s if isinstance(s, bytes) else long_to_bytes(s))"
+        },
+        {
+          "before": "x = calculate_x(hash_class, s, self.Iu, self.p)",
+          "after": "x = calculate_x(hash_class, bytes_s, self.Iu, self.p)"
+        },
+        {
+          "before": "M = calculate_M(hash_class, N, g, self.Iu, s, self.A, B, self.K)",
+          "after": "M = calculate_M(hash_class, N, g, self.Iu, bytes_s, self.A, B, self.K)"
+        }
+      ]
+    }
+  ]
+}

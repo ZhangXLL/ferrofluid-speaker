@@ -1,0 +1,22 @@
+# Dedicated I4 candidate only; do not copy over an existing personal profile.
+agent:
+  max_turns: 3
+  api_max_retries: 1
+  verify_on_stop: false
+compression:
+  enabled: false
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+  nudge_interval: 0
+  flush_min_turns: 0
+  memory_char_limit: 2200
+  user_char_limit: 1375
+fallback_model: []
+skills:
+  creation_nudge_interval: 0
+platform_toolsets:
+  api_server: []
+mcp_servers: {}
+# Supervisor injects native memory + approved skill schemas only.
+# No external memory provider, plugin scan, background review, shell or devices.

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "history_turns": 5,
+  "reference_seconds": 60,
+  "context_bytes": 8192,
+  "max_turns": 5,
+  "session_seconds": 150
+}

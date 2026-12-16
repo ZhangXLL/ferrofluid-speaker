@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁流体 · 行为模式</title><link rel="stylesheet" href="/style.css">
+<main>
+<header><p class="eyebrow">FERROFLUID / 磁流体模式</p><h1>听见声音，看见节奏。</h1><p>调节线圈的强弱和变化速度，观察磁流体，保存喜欢的模式。</p></header>
+<section class="connection"><div><span id="badge">尚未连接设备</span><p id="status">先启动日常后台并等待 ready，再连接 Wi-Fi 设备；连接不会启动输出。</p></div><div class="row"><select id="port" aria-label="Wi-Fi 设备"></select><button id="refresh">刷新设备</button><button id="connect">连接 Wi-Fi 设备</button><button id="disconnect">断开</button></div></section>
+<div class="grid"><section><h2>选择变化方式</h2><div id="modes" class="modes"><button data-mode="fixed">固定<span>保持同一强度</span></button><button data-mode="random" class="selected">随机<span>每拍换一个强度</span></button><button data-mode="smooth">平滑<span>强弱缓慢往返</span></button><button data-mode="pulse">脉冲<span>高低强度交替</span></button></div>
+<label>最低占空比 <output id="minimumValue"></output><input id="minimum" type="range" min="0" max="100" step="1" value="20"></label>
+<label>最高占空比 <output id="maximumValue"></output><input id="maximum" type="range" min="0" max="100" step="1" value="40"></label>
+<label>节奏变化频率 <output id="hzValue"></output><input id="hz" type="range" min="0.1" max="10" step="0.1" value="2"></label><p id="frequencyNote" class="hint"></p>
+<label id="pulseLabel">每周期高位时间比例 <output id="high_percentValue"></output><input id="high_percent" type="range" min="10" max="90" step="1" value="40"></label>
+<details><summary>声音检测灵敏度</summary><label>音频 RMS 门限 <output id="gate_ppmValue"></output><input id="gate_ppm" type="range" min="100" max="10000" step="100" value="1000"></label><p class="hint">门限低，更容易响应轻声；门限高，静音噪声更难触发。只检测设备实际播放的音频，不跟随环境麦克风。</p></details>
+<div class="row actions"><button id="enable" class="primary">临时试听</button><button id="use" class="primary">保存并使用此模式</button><button id="off" class="stop">立即关闭线圈</button></div><p id="error" role="alert"></p>
+<p class="hint">蓝牙音乐、Hermes 回答和提示音都参与；无音频约 120 毫秒后归零。临时试听：关闭或离开页面后停止。保存并使用：关页后继续，电脑、日常后台和模式服务需保持运行，音响与电脑连接同一 Wi-Fi；不需要 USB，网络控制失联后最迟约 10 秒暂停；本次模式服务仍运行且设备未重启时，后台恢复后继续当前模式。点关闭可取消恢复；服务或设备重启后需手动启用。</p></section>
+<section><div class="row spread"><h2>变化预览</h2><span class="hint">理论曲线 · 不是磁场实测</span></div><canvas id="curve" width="720" height="240" aria-label="占空比理论预览"></canvas><p id="previewNote" class="hint"></p>
+<div class="metrics"><div><small>设备已提交占空比</small><strong id="applied">—</strong></div><div><small>检测到音频</small><strong id="audio">—</strong></div><div><small>PWM 载波</small><strong id="carrier">—</strong></div></div>
+<p class="hint">占空比影响平均通电程度，磁力与形态不一定按比例变化。节奏 Hz 是变化速度；PWM 载波保持原有 1000 Hz，不在此调节。100% 是持续通电，调试先从 20–40% 开始，逐步观察线圈及驱动温升。</p>
+<h2>保存模式</h2><div class="row"><input id="name" placeholder="例如：慢呼吸" maxlength="32" aria-label="模式名称"><button id="save">保存当前参数</button></div><div class="row"><select id="profiles" aria-label="已保存模式"></select><button id="load">载入参数</button></div><p class="hint">保存到这台电脑；载入只填写参数，点击启用才会应用。上次选定参数会保留；设备或电脑重启后需重新连接并点击“保存并使用此模式”，不会自动通电。</p><button id="requested">填入：随机 20–100% / 4 Hz</button><button id="restore">退出调参，恢复原模式</button><p class="hint">恢复原模式会重新跟随原来的低音触发逻辑。</p><button id="shutdown">退出模式服务并停止输出</button></section></div>
+<footer>Windows 安装版 · Wi-Fi 模式控制 · 参数以设备回执为准 · 音频播放与语音服务沿用原链路</footer></main><script src="/app.js"></script></html>

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "instance": "voice-speech-20261031-first",
+  "project_root": "C:/Users/Example/AppData/Local/FerrofluidSpeaker/device/data/pairing",
+  "device_id": "aabbccddeeff",
+  "host_id": "11111111111111111111111111111111",
+  "binding_epoch": 1,
+  "transcript_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "interface": "WLAN",
+  "interface_ip": "10.41.37.124",
+  "interface_cidr": "10.41.37.0/24",
+  "asr": {
+    "kind": "xunfei_iat",
+    "app_id_env": "FERRO_ASR_APP_ID",
+    "api_key_env": "FERRO_ASR_API_KEY",
+    "api_secret_env": "FERRO_ASR_API_SECRET"
+  }
+}

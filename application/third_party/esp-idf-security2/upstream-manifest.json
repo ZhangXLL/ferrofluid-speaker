@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "upstream": "ESP-IDF v6.0.2",
+  "source": "https://github.com/espressif/esp-idf/tree/v6.0.2",
+  "license": "Apache-2.0",
+  "files": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "examples/protocols/esp_local_ctrl/scripts/security/security.py": "37a88d266d730154b0b914e51b68e0e50d2565a192cedf76ac57f2743f79c58e",
+    "examples/protocols/esp_local_ctrl/scripts/security/security2.py": "073874df3b783edd76b9040f8544d6fa8f10924916478677dc436c2755315221",
+    "examples/protocols/esp_local_ctrl/scripts/security/srp6a.py": "3ceb1d2eddcf533cd814c4d9869ac65b03c221101618bc684a88e2e2088305d0",
+    "examples/protocols/esp_local_ctrl/scripts/proto/__init__.py": "69a6381527826b1157212ea704757cc5d592dad2c29a02e9b4e819fffa3457e4",
+    "examples/protocols/esp_local_ctrl/scripts/utils/__init__.py": "e88fdf01f49df6317af44a84b1328b75909037d0965e7f2936edb48cfeac1cb1",
+    "examples/protocols/esp_local_ctrl/scripts/utils/convenience.py": "2756119a3da0ff9ba74a2c50400c6615e18a2bf6aa1adcec242adcd856c08195",
+    "components/protocomm/python/constants_pb2.py": "24077ad3a8830c9035dc5ca22b9aafd74218bcfbcf5ae0ba4cbfd2446b9199a9",
+    "components/protocomm/python/sec0_pb2.py": "87232aebc640e012b6c3b5184eaa10296c9679890d985c9ad9067b5f1aa22e39",
+    "components/protocomm/python/sec1_pb2.py": "93be151ecf6890b4464aaca77ca892693997c49d2308258a61d202a44fc2fda8",
+    "components/protocomm/python/sec2_pb2.py": "51bdbbefabc8a948f7307f9b682e32fbfcaaa1b8bee34e16cb2fc1d937230379",
+    "components/protocomm/python/session_pb2.py": "8130c80be0db49c86d6897f9f48ab2cb7fb676d4886d15e549bb908324aa767d"
+  }
+}

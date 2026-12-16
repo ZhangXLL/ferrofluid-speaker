@@ -1,0 +1,10 @@
+# Windows daily runtime; firmware building and USB pairing are maintainer tools.
+paho-mqtt==2.1.0
+websockets==15.0.1
+cryptography==46.0.7
+protobuf==5.29.5
+zeroconf==0.148.0
+ifaddr==0.2.0
+cffi==2.1.1
+pycparser==3.12
+pyserial==3.5

@@ -1,0 +1,3 @@
+# Local USB setup is optional. Existing ESP-IDF environment already uses 3.5.
+# No automatic installation and no fallback that enumerates or probes ports.
+pyserial==3.5

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磁流体音响 · 网络设置</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f7;color:#202624;font:16px system-ui,sans-serif;letter-spacing:0}main{max-width:520px;margin:auto;padding:32px 20px}header{padding-bottom:24px;border-bottom:1px solid #d2d8d5}h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:24px 0 16px}p{line-height:1.6;overflow-wrap:anywhere}.state{color:#266851}label{display:block;margin:20px 0 8px;font-size:14px}input,select,button{width:100%;font:inherit;padding:12px;border:1px solid #aeb8b2;border-radius:6px;min-height:48px}input,select{background:white;color:#202624}button{cursor:pointer;background:#256b50;color:white;border-color:#256b50;margin-top:20px}button.secondary{background:transparent;color:#256b50;margin-top:12px}button:disabled{cursor:default;opacity:.55}.row{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px}.row input{width:18px;min-height:18px}.row label{margin:0}#message{min-height:52px;font-size:14px}footer{border-top:1px solid #d2d8d5;margin-top:24px;padding-top:12px;font-size:13px;color:#5a6660}a{color:#256b50}
+</style>
+<main>
+<header><h1>磁流体音响</h1><div class="state" id="state" role="status">网络设置</div></header>
+<h2>连接家庭 Wi-Fi</h2>
+<form id="form">
+<label for="networks">附近的 2.4 GHz 网络</label><select id="networks"><option value="">选择网络</option></select>
+<button type="button" class="secondary" id="scan">刷新网络</button>
+<label for="ssid">Wi-Fi 名称</label><input id="ssid" name="ssid" autocomplete="off" required>
+<label for="password">Wi-Fi 密码</label><input id="password" name="password" type="password" maxlength="64" autocomplete="new-password">
+<div class="row"><input id="show" type="checkbox"><label for="show">显示密码</label></div>
+<button id="submit" type="submit">保存并连接</button>
+</form>
+<p id="message" role="status" aria-live="polite"></p>
+<footer>配网会话剩余 <span id="remaining">--</span> 秒</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let token='',busy=false,scanPolling=false,completed=false;
+const states={provisioning:'等待配置',connecting:'连接中',validating:'正在验证新网络',saved:'已保存',online:'已连接',offline:'网络离线',failed:'连接未完成',error:'网络异常'};
+const errors={connect_timeout:'连接超时，请检查网络名称与密码。旧配置仍保留。',connect_failed:'连接失败，请重试。',save_failed:'配置保存失败，请重试。',session_expired:'配网会话已结束。',event_overflow:'网络任务繁忙，请重试。'};
+async function request(url,options){const r=await fetch(url,options);if(!r.ok)throw new Error('请求失败 ('+r.status+')');return r.json()}
+async function status(){try{const s=await request('/api/provision/status');token=s.token||'';busy=s.busy;completed=s.state==='saved';$('state').textContent=states[s.state]||s.state;$('remaining').textContent=s.seconds_left;$('submit').disabled=busy||completed||!s.session_open;$('scan').disabled=busy||completed||!s.session_open;if(completed){$('password').value='';$('message').replaceChildren(document.createTextNode('连接成功。请将手机切回家庭 Wi-Fi，设备地址：'));const a=document.createElement('a');a.href='http://'+s.ip+'/';a.textContent=s.ip;$('message').append(a)}else if(s.error)$('message').textContent=errors[s.error]||'连接异常，请重试。';}catch(e){if(!completed)$('message').textContent='连接暂时中断。若配置成功，请切回家庭 Wi-Fi；否则重新连接音响热点。'}}
+async function scan(start){try{const s=await request('/api/wifi/scan'+(start?'?start=1':''));$('networks').replaceChildren(new Option('选择网络',''));for(const n of s.networks){if(n.ssid)$('networks').add(new Option(n.ssid+' ('+n.rssi+' dBm)',n.ssid))}if(s.scanning){scanPolling=true;setTimeout(()=>scan(false),1000)}else scanPolling=false;}catch(e){scanPolling=false;$('message').textContent='扫描暂不可用，可以直接输入网络名称。'}}
+$('networks').onchange=()=>{if($('networks').value)$('ssid').value=$('networks').value};
+$('scan').onclick=()=>{if(!scanPolling)scan(true)};
+$('show').onchange=()=>{$('password').type=$('show').checked?'text':'password'};
+$('form').onsubmit=async e=>{e.preventDefault();if(busy||!token)return;const ssid=$('ssid').value,password=$('password').value;if(new TextEncoder().encode(ssid).length>32||new TextEncoder().encode(password).length>64){$('message').textContent='网络名称或密码过长。';return}busy=true;$('submit').disabled=true;$('message').textContent='正在连接…';try{await request('/api/provision/wifi',{method:'POST',headers:{'Content-Type':'application/json','X-Provision-Token':token},body:JSON.stringify({ssid,password})});$('password').value='';}catch(e){$('message').textContent=e.message;busy=false;$('submit').disabled=false}};
+status();setInterval(status,1500);scan(true);
+</script>
+</html>

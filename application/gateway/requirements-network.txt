@@ -1,0 +1,9 @@
+# Optional first-time pairing software. No automatic installation or download.
+# These versions match the existing isolated Security2 Python environment.
+cryptography==46.0.7
+protobuf==5.29.5
+# Existing ESP-IDF Python has this version; the Security2 venv currently does not.
+pyserial==3.5
+zeroconf==0.148.0
+ifaddr==0.2.0
+# The pinned ESP-IDF 6.0.2 Python source tree is an external prerequisite.

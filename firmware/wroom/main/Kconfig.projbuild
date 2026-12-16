@@ -1,0 +1,117 @@
+menu "Ferrofluid A2DP Sink Configuration"
+    config FERROFLUID_IR_TEST_ENABLED
+        bool "WROOM standalone infrared learning/replay (no audio)"
+        default n
+        help
+            Separate app_main, GPIO33 RX / GPIO32 TX. No Bluetooth, I2S,
+            UART link, SPI, network or NVS initialization in this test app.
+    config FERROFLUID_IR_REMOTE_ENABLED
+        bool "Enable reviewed IR code execution via S3 UART (with audio)"
+        default n
+        depends on FERROFLUID_UART_LINK_ENABLED && !FERROFLUID_IR_TEST_ENABLED
+    config FERROFLUID_IR_LIBRARY_ENABLED
+        bool "Enable bounded persistent dynamic IR library"
+        default n
+        depends on FERROFLUID_IR_REMOTE_ENABLED
+    config FERROFLUID_IR_DUAL_TX_ENABLED
+        bool "Mirror IR TX to a second module on WROOM GPIO18 (single RX)"
+        default n
+        depends on FERROFLUID_IR_TEST_ENABLED || FERROFLUID_IR_REMOTE_ENABLED
+        help
+            One RMT waveform drives GPIO32 and GPIO18 simultaneously.
+            Keep only the first module REC on GPIO33; leave the second REC
+            disconnected. This sends one frame, never two sequential presses.
+    config FERROFLUID_IR_CARRIER_HZ
+        int "IR replay carrier frequency (Hz)"
+        default 38000
+        range 38000 38000 if FERROFLUID_IR_LIBRARY_ENABLED
+        range 30000 56000
+        depends on FERROFLUID_IR_TEST_ENABLED || FERROFLUID_IR_REMOTE_ENABLED
+
+    config FERROFLUID_TTS_ENABLED
+        bool "启用独立 SPI 动态 TTS 播放"
+        default n
+        depends on FERROFLUID_LOCAL_PROMPT_ENABLED
+        help
+            使用现有唯一 I2S 播放任务，16KB 环形缓冲，GPIO未配置时不启动 SPI。
+    config FERROFLUID_TTS_SPI_SCLK_GPIO
+        int "TTS SPI SCLK GPIO（-1 未配置）"
+        default -1
+        range -1 33
+        depends on FERROFLUID_TTS_ENABLED
+    config FERROFLUID_TTS_SPI_MOSI_GPIO
+        int "TTS SPI MOSI GPIO（-1 未配置）"
+        default -1
+        range -1 33
+        depends on FERROFLUID_TTS_ENABLED
+    config FERROFLUID_TTS_SPI_MISO_GPIO
+        int "TTS SPI MISO GPIO（-1 未配置）"
+        default -1
+        range -1 33
+        depends on FERROFLUID_TTS_ENABLED
+    config FERROFLUID_TTS_SPI_CS_GPIO
+        int "TTS SPI CS GPIO（-1 未配置）"
+        default -1
+        range -1 33
+        depends on FERROFLUID_TTS_ENABLED
+    config FERROFLUID_TTS_SPI_READY_GPIO
+        int "TTS SPI READY GPIO（-1 未配置）"
+        default -1
+        range -1 33
+        depends on FERROFLUID_TTS_ENABLED
+    config FERROFLUID_LOCAL_PROMPT_ENABLED
+        bool "Enable local wake acknowledgement and persistent I2S arbiter"
+        default n
+        depends on FERROFLUID_UART_LINK_ENABLED
+        depends on EXAMPLE_A2DP_SINK_OUTPUT_EXTERNAL_I2S
+        depends on !EXAMPLE_A2DP_SINK_USE_EXTERNAL_CODEC
+
+    config FERROFLUID_UART_LINK_ENABLED
+        bool "Enable S3-WROOM UART link test"
+        default n
+        help
+            Enables UART2 on WROOM GPIO17 TX and GPIO16 RX. This test only
+            exchanges framed link traffic and optional AVRCP commands. It does
+            not alter A2DP unless a valid command is received.
+
+    config FERROFLUID_UART_LINK_BAUDRATE
+        int "S3-WROOM UART baud rate"
+        default 115200
+        range 9600 921600
+        depends on FERROFLUID_UART_LINK_ENABLED
+
+    config FERROFLUID_UART_LINK_TX_GPIO
+        int "WROOM UART TX GPIO"
+        default 17
+        range 0 39
+        depends on FERROFLUID_UART_LINK_ENABLED
+
+    config FERROFLUID_UART_LINK_RX_GPIO
+        int "WROOM UART RX GPIO"
+        default 16
+        range 0 39
+        depends on FERROFLUID_UART_LINK_ENABLED
+
+    config EXAMPLE_LOCAL_DEVICE_NAME
+        string "Local Device Name"
+        default "Ferrofluid Speaker"
+        help
+            Bluetooth name exposed by the ESP32-WROOM-32D A2DP sink.
+
+    config FERROFLUID_A2DP_STATS_INTERVAL_MS
+        int "PCM statistics log interval (ms)"
+        range 1000 60000
+        default 5000
+        help
+            Periodically logs decoded PCM packet and byte totals. This is for
+            playback-chain verification only; it does not forward PCM to the
+            ESP32-S3.
+
+    config EXAMPLE_A2DP_SINK_USE_EXTERNAL_CODEC
+        bool "Use External Codec Instead of Internal"
+        default n
+        select BT_A2DP_USE_EXTERNAL_CODEC
+        help
+            If enable, Bluedroid stack will not decode A2DP audio data, user need to decode it in application layer.
+
+endmenu

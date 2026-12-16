@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "provider": {
+    "kind": "compatible_assistant",
+    "thinking": "disabled",
+    "endpoint": "https://REPLACE_WITH_PROVIDER/v1/chat/completions",
+    "model": "REPLACE_WITH_MODEL",
+    "api_key_env": "FERRO_ASSISTANT_API_KEY",
+    "user_agent": "FerrofluidGateway/1.0",
+    "system_prompt": "请用简短自然的中文回答；根据明确意图提议已授权动作，不声称设备物理状态已改变。",
+    "timeout_seconds": 12,
+    "max_tokens": 256,
+    "max_reply_bytes": 120,
+    "max_reply_chars": 40,
+    "summarize_result": false
+  }
+}

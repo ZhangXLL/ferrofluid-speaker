@@ -1,0 +1,6 @@
+config FERROFLUID_AUTO_SESSION_ENABLED
+    bool "Enable isolated automatic-session integration candidate"
+    default n
+    depends on FERROFLUID_AI_DIALOG_ENABLED && FERROFLUID_PLAYBACK_GROUP_ENABLED
+    help
+        Typed prepare API only. Production wake/network providers are still required.
